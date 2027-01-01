@@ -92,6 +92,11 @@ h1 .et{font-size:.62em;line-height:.98;color:var(--or)}
 .convie{font-style:italic;font-size:calc(2.5*var(--u));line-height:1.42}
 .quand{margin-top:calc(1.1*var(--u));font-size:calc(2.5*var(--u));line-height:1.35;font-style:italic}
 .quand b{display:block;font-weight:400;font-style:normal;font-size:calc(3.9*var(--u));line-height:1.25}
+.fleches{position:absolute;left:50%;top:calc(79.6*var(--u));width:calc(6.4*var(--u));transform:translateX(-50%);fill:none;stroke:var(--encre);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .6s;filter:drop-shadow(0 0 3px #f2ead7) drop-shadow(0 0 3px #f2ead7)}
+body.invite .fleches{opacity:1}
+.fleches path{animation:cascade 1.5s ease-in-out infinite}
+.fleches path:nth-child(2){animation-delay:.2s}.fleches path:nth-child(3){animation-delay:.4s}
+@keyframes cascade{0%,70%,100%{opacity:.4;transform:translateY(-2px)}35%{opacity:1;transform:translateY(2px)}}
 </style>
 <section class="accueil" id="accueil">
   <picture>
@@ -105,6 +110,7 @@ h1 .et{font-size:.62em;line-height:.98;color:var(--or)}
     <p class="convie" data-r>vous invitent à célébrer<br>leur union</p>
     <p class="quand" data-r>le mardi <b>12 janvier 2027</b> à 16 heures</p>
   </div>
+  <svg class="fleches" viewBox="0 0 48 62" aria-hidden="true"><path d="m8 6 16 13L40 6"/><path d="m8 24 16 13 16-13"/><path d="m8 42 16 13 16-13"/></svg>
 </section>
 
 <!-- ============ INVITATION DES PARENTS ============ -->
@@ -315,7 +321,7 @@ async function ouvrir(){
   [$('rabat'),P,F].forEach(e=>e.remove()); carte.getAnimations().forEach(a=>a.cancel()); carte.style.cssText='';
   document.body.classList.remove('fermee'); document.body.classList.add('lue'); suite.inert=false; carte.tabIndex=-1; carte.style.outline='none'; carte.focus({preventScroll:true});
   if(!calme) lignes.forEach((l,i)=>{ const a=l.animate({opacity:[0,1],transform:['translateY(10px)','none']},{duration:1100,delay:120+i*330,easing:'cubic-bezier(.2,.6,.2,1)',fill:'backwards'}); l.style.opacity='' });
-  setTimeout(()=>{ pret=true; reperes() },calme?0:2800);
+  setTimeout(()=>{ pret=true; reperes(); document.body.classList.add('invite'); apercu() },calme?0:2800);
 }
 $('ouvrir').onclick=ouvrir;
 
@@ -324,7 +330,7 @@ const defiler=$('defiler'), parties=[...suite.querySelectorAll('section,footer')
 function reperes(){
   const reste=document.documentElement.scrollHeight-innerHeight-scrollY;
   defiler.classList.toggle('visible',pret&&reste>60);
-  defiler.classList.toggle('accueillant',scrollY<innerHeight*.3);
+  defiler.classList.toggle('accueillant',scrollY<innerHeight*.5);
 }
 addEventListener('scroll',()=>{ if(scrollY>8) pret=true; reperes() },{passive:true}); addEventListener('resize',reperes);
 defiler.onclick=()=>{
@@ -332,6 +338,36 @@ defiler.onclick=()=>{
   const suivante=parties.map(e=>e.getBoundingClientRect().top).find(y=>y>8)??Infinity;
   scrollBy({top:suivante<=innerHeight+1?suivante:innerHeight*.8,behavior:calme?'auto':'smooth'});
 };
+
+/* ---- Aperçu : la page glisse d'elle-même vers la suite puis revient, trois fois au plus.
+        Le moindre geste de l'invité lui rend la main. ---- */
+async function apercu(){
+  if(calme||scrollY>8) return;
+  let libre=false; const gestes=['touchstart','pointerdown','wheel','keydown'];
+  const geste=e=>{ if(!son.contains(e.target)){ libre=true; gestes.forEach(g=>removeEventListener(g,geste)) } };
+  gestes.forEach(g=>addEventListener(g,geste,{passive:true}));
+  const attendre=ms=>new Promise(f=>setTimeout(f,ms));
+  const glisser=(de,a,duree)=>new Promise(f=>{
+    let debut, prevu=scrollY;
+    requestAnimationFrame(function image(t){
+      if(Math.abs(scrollY-prevu)>3) libre=true;
+      if(libre) return f();
+      debut??=t; const k=Math.min((t-debut)/duree,1);
+      scrollTo({top:de+(a-de)*(1-Math.cos(Math.PI*k))/2,behavior:'instant'}); prevu=scrollY;
+      k<1?requestAnimationFrame(image):f();
+    });
+  });
+  await attendre(500);
+  for(let i=0;i<3&&!libre;i++){
+    if(scrollY>8) break;
+    const bas=Math.round(innerHeight*.4);
+    await glisser(0,bas,1500); if(libre) break;
+    await attendre(1100); if(libre||Math.abs(scrollY-bas)>3) break;
+    await glisser(bas,0,1200); if(libre) break;
+    await attendre(4000);
+  }
+  gestes.forEach(g=>removeEventListener(g,geste));
+}
 
 /* ---- Compte à rebours : mardi 12 janvier 2027, 16 h à Alger (UTC+1) ---- */
 const jour=Date.UTC(2027,0,12,15,0,0);
