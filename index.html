@@ -48,7 +48,7 @@ h2{font-style:italic;font-size:clamp(40px,7vw,58px);line-height:1.05}
 </style>
 </head>
 <body class="fermee">
-<noscript><style>.fond,.poche,.rabat,.ouvrir,.son{display:none!important}body.fermee{overflow:auto;height:auto}</style></noscript>
+<noscript><style>.fond,.poche,.rabat,.ouvrir,.son,.defiler{display:none!important}body.fermee{overflow:auto;height:auto}</style></noscript>
 
 <!-- ============ ENVELOPPE ============ -->
 <style>
@@ -133,6 +133,8 @@ h1 .et{font-size:.62em;line-height:.98;color:var(--or)}
 .lieu .salle{font-size:clamp(27px,4vw,34px);line-height:1.2;margin-top:22px}
 .lieu .heure{font-style:italic;font-size:19px;margin-top:10px}
 .lieu .adresse{margin-top:14px}
+.lieu .enfants{max-width:19em;margin:20px auto 0;font-style:italic;font-size:clamp(17px,4.7vw,19px);line-height:1.45;text-wrap:balance}
+.lieu .enfants::before{content:"";display:block;height:1px;width:128px;margin:0 auto 18px;background:linear-gradient(90deg,transparent,var(--or),transparent)}
 .route{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:54px;padding:0 30px;margin-top:28px;background:var(--olive);color:var(--petale);text-decoration:none;font-size:18px;border-radius:99px;transition:background .2s}
 .route:hover{background:var(--nuit)}
 .route svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
@@ -155,6 +157,7 @@ h1 .et{font-size:.62em;line-height:.98;color:var(--or)}
     <p class="salle">Palace Events</p>
     <p class="heure">mardi 12 janvier 2027, à 16 heures</p>
     <p class="adresse">Route de Hamiz<br>Bordj El Kiffan, Alger</p>
+    <p class="enfants">Nous vous informons que les enfants ne sont pas admis dans la salle des fêtes.</p>
     <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Palace%20Events%2C%20Rte%20De%20Hamiz%2C%20Bordj%20El%20Kiffan&amp;destination_place_id=ChIJtV6B_9xPjhIRmKbZSOPcYVo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.5 10.200l8 3.3 3.3 8z"/></svg>Ouvrir l’itinéraire</a>
   </div>
   <figure class="plan">
@@ -205,6 +208,17 @@ footer p{font-style:italic;font-size:clamp(26px,4.6vw,36px);line-height:1.25;pad
   <p>Familles Meraga &amp; Semani</p>
 </footer>
 </main>
+
+<!-- ============ INVITATION À DÉFILER ============ -->
+<style>
+.defiler{position:fixed;z-index:7;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);height:46px;min-width:46px;padding:0 12px;border:1px solid #dfbd8080;border-radius:99px;background:var(--nuit);color:var(--or-clair);font:italic 400 16px/1 "Playfair Display",Georgia,serif;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;-webkit-tap-highlight-color:transparent}
+body.lue .defiler.visible{opacity:1;visibility:visible}
+.defiler.accueillant{padding:0 15px 0 18px}
+.defiler:not(.accueillant) span{display:none}
+.defiler svg{width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:descend 1.8s ease-in-out infinite}
+@keyframes descend{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+</style>
+<button class="defiler accueillant" id="defiler" aria-label="Faites défiler : voir la suite de l’invitation"><span>Faites défiler</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 7 6 7-6M5 13l7 6 7-6"/></svg></button>
 
 <!-- ============ MUSIQUE ============ -->
 <style>
@@ -301,8 +315,23 @@ async function ouvrir(){
   [$('rabat'),P,F].forEach(e=>e.remove()); carte.getAnimations().forEach(a=>a.cancel()); carte.style.cssText='';
   document.body.classList.remove('fermee'); document.body.classList.add('lue'); suite.inert=false; carte.tabIndex=-1; carte.style.outline='none'; carte.focus({preventScroll:true});
   if(!calme) lignes.forEach((l,i)=>{ const a=l.animate({opacity:[0,1],transform:['translateY(10px)','none']},{duration:1100,delay:120+i*330,easing:'cubic-bezier(.2,.6,.2,1)',fill:'backwards'}); l.style.opacity='' });
+  setTimeout(()=>{ pret=true; reperes() },calme?0:2800);
 }
 $('ouvrir').onclick=ouvrir;
+
+/* ---- Invitation à défiler : présente jusqu'au bas de la page ---- */
+const defiler=$('defiler'), parties=[...suite.querySelectorAll('section,footer')]; let pret=false;
+function reperes(){
+  const reste=document.documentElement.scrollHeight-innerHeight-scrollY;
+  defiler.classList.toggle('visible',pret&&reste>60);
+  defiler.classList.toggle('accueillant',scrollY<innerHeight*.3);
+}
+addEventListener('scroll',()=>{ if(scrollY>8) pret=true; reperes() },{passive:true}); addEventListener('resize',reperes);
+defiler.onclick=()=>{
+  /* la partie suivante si elle pointe déjà à l'écran, sinon un peu moins d'un écran : rien n'est sauté */
+  const suivante=parties.map(e=>e.getBoundingClientRect().top).find(y=>y>8)??Infinity;
+  scrollBy({top:suivante<=innerHeight+1?suivante:innerHeight*.8,behavior:calme?'auto':'smooth'});
+};
 
 /* ---- Compte à rebours : mardi 12 janvier 2027, 16 h à Alger (UTC+1) ---- */
 const jour=Date.UTC(2027,0,12,15,0,0);
