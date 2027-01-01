@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mariage d’Adlene et Ania</title>
+<meta name="claude:search" content="Faire-part de mariage interactif en français. On touche un cachet de cire pour ouvrir une enveloppe olive, puis on découvre une arche mauresque fleurie, l’invitation des parents, le lieu de la réception avec un plan et l’itinéraire, et un compte à rebours, en musique. Aussi appelé invitation de mariage numérique.">
+<meta name="theme-color" content="#555b39">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap">
+<!--
+  Musique : composition originale écrite pour cette invitation.
+  Échantillons d'instruments : tonejs-instruments (N. Brosowsky, CC BY 3.0) et Salamander Grand Piano (Alexander Holm, CC BY 3.0).
+  Plan : données © contributeurs OpenStreetMap (ODbL).
+-->
+<style>
+:root{
+  color-scheme:light;
+  --papier:#f2ead7; --encre:#41452d; --olive:#555b39; --nuit:#3a3f26; --or:#a97f3f; --or-clair:#dfbd80; --petale:#fbf5e8;
+  --H:max(100vh,600px);             /* hauteur de l'accueil : tout s'y mesure */
+  --u:calc(var(--H)/100);
+}
+@supports (height:100svh){:root{--H:max(100svh,600px)}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papier) url(img/papier-creme.webp) 0 0/240px;color:var(--encre);font:400 17px/1.65 "Playfair Display",Georgia,serif;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.fermee{overflow:hidden;height:100vh;height:100svh}
+body.fermee .accueil{z-index:2;will-change:transform}
+img{display:block;max-width:100%}
+h1,h2,p{margin:0;font-weight:400}
+h2{font-style:italic;font-size:clamp(40px,7vw,58px);line-height:1.05}
+.creme{background:var(--papier) url(img/papier-creme.webp) 0 0/240px}
+.olive{background:var(--olive) url(img/papier-olive.webp) 0 0/240px;color:var(--petale)}
+.filet{display:flex;align-items:center;justify-content:center;gap:14px}
+.filet::before,.filet::after{content:"";height:1px;width:64px;background:linear-gradient(90deg,transparent,var(--or))}
+.filet::after{transform:scaleX(-1)}
+.fleur{width:30px;height:30px;background:url(img/petales.webp) 0 0/400% 200%}
+/* bord festonné, comme l'intrados de l'arche */
+.feston{position:relative}
+.feston::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:calc(100% - 1px);height:11px;background:inherit;-webkit-mask:radial-gradient(circle at 50% 100%,#000 10.4px,transparent 11px) 50% 0/22px 11px repeat-x;mask:radial-gradient(circle at 50% 100%,#000 10.4px,transparent 11px) 50% 0/22px 11px repeat-x}
+:focus-visible{outline:2px solid var(--or);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="fermee">
+<noscript><style>.fond,.poche,.rabat,.ouvrir,.son{display:none!important}body.fermee{overflow:auto;height:auto}</style></noscript>
+
+<!-- ============ ENVELOPPE ============ -->
+<style>
+.fond,.poche,.rabat,.ouvrir{position:fixed;inset:0}
+.fond{z-index:1;background:var(--nuit)}
+.fond::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='-32 -32 64 64'%3E%3Cpath d='M32 0 22.6 9.4 22.6 22.6 9.4 22.6 0 32-9.4 22.6-22.6 22.6-22.6 9.4-32 0-22.6-9.4-22.6-22.6-9.4-22.6 0-32 9.4-22.6 22.6-22.6 22.6-9.4Z' fill='none' stroke='%23dfbd80' stroke-width='1.3' stroke-opacity='.6'/%3E%3C/svg%3E") 50% 0/52px}
+.fond::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#0000 45%)}
+.poche{z-index:3}
+.rabat{z-index:4;perspective:1500px;perspective-origin:50% 45%;pointer-events:none}
+.rabat div{position:absolute;inset:0;transform-origin:50% 0;backface-visibility:hidden;will-change:transform}
+.poche canvas,.rabat canvas{position:absolute;inset:0;width:100%;height:100%}
+.sceau{position:absolute;left:50%;top:var(--pointe,54%);width:var(--sceau,190px);height:var(--sceau,190px);margin:calc(var(--sceau,190px)*-.56) 0 0 calc(var(--sceau,190px)*-.5);animation:souffle 3.6s ease-in-out infinite}
+@keyframes souffle{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.ouvrir{z-index:5;width:100%;border:0;padding:0 24px max(7svh,34px);background:none;color:var(--petale);font:italic 400 19px/1.4 "Playfair Display",Georgia,serif;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ouvrir:focus-visible{outline-offset:-12px}
+.ouvrir .clic{display:none}
+@media (hover:hover) and (pointer:fine){.ouvrir .clic{display:inline}.ouvrir .doigt{display:none}}
+body:not(.fermee) .ouvrir{display:none}
+</style>
+<div class="fond" id="fond"></div>
+<div class="poche" id="poche"><canvas></canvas></div>
+<div class="rabat" id="rabat"><div><canvas></canvas><img class="sceau" src="img/sceau.webp" alt="" fetchpriority="high" width="640" height="640"></div></div>
+<button class="ouvrir" id="ouvrir" aria-label="Ouvrir l’invitation au mariage d’Adlene et Ania"><span class="doigt">Touchez le cachet pour ouvrir</span><span class="clic">Cliquez sur le cachet pour ouvrir</span></button>
+
+<main id="invitation">
+
+<!-- ============ ACCUEIL ============ -->
+<style>
+.accueil{position:relative;height:var(--H);overflow:hidden;background:var(--papier) url(img/papier-creme.webp) 0 0/240px;transform-origin:50% 0}
+.accueil picture img{position:absolute;left:50%;top:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+/* fenêtres plus larges que l'image : l'arcade se fond dans le mur */
+@media (min-aspect-ratio:209/100){.accueil picture img{-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000)}}
+.carte{position:absolute;left:50%;top:calc(22.4*var(--u));width:calc(33*var(--u));transform:translateX(-50%);text-align:center;display:flex;flex-direction:column;align-items:center}
+.basmala{width:calc(22.5*var(--u));fill:var(--encre)}
+h1{font-style:italic;line-height:.96;font-size:calc(8.8*var(--u));margin-top:calc(1.5*var(--u));letter-spacing:-.005em}
+h1 span{display:block}
+h1 .et{font-size:.62em;line-height:.98;color:var(--or)}
+.carte .filet{margin:calc(1.2*var(--u)) 0 calc(.6*var(--u))}
+.carte .fleur{width:calc(4.2*var(--u));height:calc(4.2*var(--u))}
+.carte .filet::before,.carte .filet::after{width:calc(7*var(--u))}
+.convie{font-style:italic;font-size:calc(2.5*var(--u));line-height:1.42}
+.quand{margin-top:calc(1.1*var(--u));font-size:calc(2.5*var(--u));line-height:1.35;font-style:italic}
+.quand b{display:block;font-weight:400;font-style:normal;font-size:calc(3.9*var(--u));line-height:1.25}
+</style>
+<section class="accueil" id="accueil">
+  <picture>
+    <source media="(min-aspect-ratio:62/100)" srcset="img/arche-large.webp" width="2600" height="1240">
+    <img src="img/arche.webp" width="1240" height="2000" alt="Arche mauresque en papier découpé, ornée de roses, de jasmin et de branches d’olivier">
+  </picture>
+  <div class="carte">
+    <svg class="basmala" data-r viewBox="76 -1166 6829 1933" role="img" aria-label="Bismillah ar-Rahman ar-Rahim"><path d="M362 576Q387 561 380 586L370 618Q367 631 348 642L154 754Q145 759 140 757Q136 754 136 745V728Q136 720 154 705ZM175 -6Q198 -70 209 -78Q222 -87 286 -64Q353 -40 411 4Q429 17 421 40Q414 63 409 76Q404 89 403 91Q395 109 384 108Q277 94 194 117Q144 130 121 155Q120 158 122 174Q124 191 129 221L151 363Q158 404 162 434Q167 465 168 484Q174 567 157 621Q152 633 143 632Q130 631 133 605Q139 541 93 306Q78 219 96 160Q105 131 116 108Q127 86 140 71Q154 56 172 44Q189 32 209 22Q208 21 205 20Q202 19 197 18Q193 16 188 14Q184 13 179 11Q170 7 175 -6ZM438 -188Q473 -188 519 -125Q543 -93 561 -90Q617 -80 582 -12Q576 0 561 0Q511 0 472 -64Q440 -118 373 -107Q340 -102 310 -89Q279 -76 253 -55Q228 -36 213 -51Q197 -67 204 -76Q211 -86 249 -110Q371 -188 438 -188ZM465 226Q467 223 473 224Q493 231 510 241Q528 251 544 265Q548 269 545 274L497 350Q495 353 488 348Q485 345 471 336Q457 328 431 313L393 372Q390 377 383 371Q379 368 362 357Q345 346 313 327Q309 324 312 321L361 248Q363 245 369 246Q386 251 401 260Q416 268 429 279ZM951 317Q976 302 969 327L959 359Q956 372 937 383L743 495Q734 500 729 498Q725 495 725 486V469Q725 461 743 446ZM566 -218Q574 -250 606 -281Q640 -313 677 -313Q715 -313 851 -256Q876 -246 908 -238Q940 -229 978 -221Q1055 -206 1136 -212Q1158 -213 1149 -194L1121 -133Q1115 -121 1100 -124Q987 -143 886 -113Q762 -72 688 -36Q616 0 560 0Q554 0 550 -10Q539 -40 545 -65Q551 -88 560 -90Q632 -95 698 -114Q764 -132 825 -163Q693 -239 582 -204Q574 -201 569 -206Q565 -211 566 -218ZM1206 -1074 1386 -1154Q1404 -1161 1402 -1146L1398 -1112Q1396 -1101 1389 -1098L1213 -1037Q1191 -1030 1194 -1048L1196 -1062Q1197 -1070 1206 -1074ZM1380 -983Q1383 -1006 1395 -1004Q1410 -1002 1409 -983Q1406 -931 1389 -894Q1369 -851 1333 -848Q1310 -847 1289 -872Q1282 -859 1272 -850Q1262 -841 1251 -835Q1226 -822 1202 -832Q1144 -856 1189 -972Q1194 -983 1201 -985Q1205 -986 1210 -984Q1221 -979 1217 -962Q1200 -903 1231 -899Q1269 -895 1291 -980Q1296 -997 1307 -994Q1320 -991 1317 -979Q1311 -944 1324 -933Q1331 -928 1341 -928Q1374 -928 1380 -983ZM1497 -211Q1514 -190 1521 -150Q1528 -111 1525 -69Q1522 -30 1495 35Q1458 125 1380 172Q1341 196 1295 199Q1248 202 1138 132Q1131 127 1132 120Q1133 113 1144 116Q1285 164 1404 64Q1462 15 1494 -52Q1499 -62 1496 -77Q1493 -94 1460 -125Q1456 -129 1459 -138L1483 -209Q1485 -215 1489 -215Q1494 -215 1497 -211ZM1576 -773Q1581 -773 1584 -765Q1587 -756 1606 -734Q1616 -723 1625 -714Q1634 -704 1643 -697Q1654 -688 1642 -669L1616 -630Q1618 -606 1626 -558Q1633 -510 1643 -436Q1654 -363 1658 -312Q1662 -261 1660 -232Q1652 -112 1569 -88Q1557 -84 1546 -83Q1536 -82 1527 -83Q1499 -86 1486 -134Q1473 -182 1482 -209Q1484 -215 1488 -215Q1493 -215 1496 -211Q1520 -191 1559 -192Q1600 -194 1624 -212Q1627 -246 1587 -490L1567 -611Q1562 -644 1555 -670Q1551 -684 1550 -694Q1548 -703 1547 -707Q1545 -718 1549 -725L1569 -768Q1572 -773 1576 -773ZM1812 -670Q1833 -719 1839 -672L1862 -427Q1900 -96 1853 -7Q1846 5 1842 -1Q1838 -6 1838 -18Q1840 -102 1826 -207Q1826 -211 1805 -397L1783 -578Q1781 -598 1787 -612ZM1796 -875Q1813 -900 1826 -917Q1840 -934 1850 -943Q1878 -968 1904 -968Q1943 -968 1950 -935Q1956 -906 1935 -873Q1878 -796 1805 -801Q1789 -803 1772 -808Q1756 -814 1740 -824Q1728 -831 1718 -821L1709 -814Q1700 -807 1697 -808Q1691 -813 1695 -822Q1737 -903 1771 -885Q1776 -882 1782 -880Q1789 -877 1796 -875ZM1834 -895Q1824 -883 1816 -871Q1859 -864 1904 -886Q1908 -906 1900 -915Q1895 -921 1883 -922Q1860 -922 1834 -895ZM2531 381Q2556 366 2549 391L2539 423Q2536 436 2517 447L2323 559Q2314 564 2309 562Q2305 559 2305 550V533Q2305 525 2323 510ZM2648 -148Q2654 -162 2664 -152Q2669 -147 2677 -136Q2685 -125 2695 -109Q2707 -90 2736 -90Q2757 -90 2760 -69Q2763 -50 2753 -24Q2744 0 2736 0H2705Q2699 117 2634 216Q2559 330 2380 336Q2290 339 2235 286Q2181 233 2185 157Q2187 119 2207 68Q2226 16 2261 -49Q2264 -55 2269 -55Q2276 -55 2279 -51Q2283 -46 2278 -38Q2229 57 2232 93Q2239 226 2392 228Q2558 229 2643 137Q2660 16 2624 -64Q2618 -78 2619 -81ZM2437 -371Q2439 -374 2445 -373Q2485 -359 2516 -331Q2520 -327 2517 -323L2470 -247Q2467 -242 2460 -248Q2456 -251 2439 -262Q2422 -273 2390 -292Q2385 -295 2388 -298ZM2817 -538Q2822 -553 2835 -537Q2930 -431 2900 -269Q2899 -260 2890 -258Q2882 -257 2880 -269Q2866 -374 2803 -452Q2795 -461 2798 -474ZM3029 -90Q3063 -93 3054 -59L3042 -15Q3038 0 3029 0H2736Q2728 -1 2723 -15L2711 -59Q2702 -93 2736 -90ZM3209 -1021Q3234 -1036 3227 -1011L3217 -979Q3214 -966 3195 -955L3001 -843Q2992 -838 2987 -840Q2983 -843 2983 -852V-869Q2983 -877 3001 -892ZM3135 -175Q3152 -209 3176 -227Q3181 -230 3190 -232Q3198 -234 3211 -235Q3266 -242 3301 -198Q3343 -145 3336 -112Q3327 -72 3307 -45Q3303 -39 3299 -39Q3205 -45 3122 -99Q3077 0 3028 0Q3014 0 3008 -22Q2989 -90 3028 -90Q3081 -90 3110 -122Q3114 -131 3120 -144Q3126 -158 3135 -175ZM3248 -168Q3190 -204 3166 -168Q3233 -130 3290 -125Q3281 -147 3248 -168ZM3429 -984Q3469 -1057 3532 -1009Q3573 -977 3576 -934Q3579 -880 3543 -854Q3516 -836 3478 -839Q3398 -845 3413 -939Q3415 -952 3420 -963Q3424 -974 3429 -984ZM3535 -909Q3564 -917 3534 -947Q3512 -969 3481 -969Q3444 -970 3442 -937Q3442 -915 3458 -909Q3493 -897 3535 -909ZM3302 -416Q3336 -416 3367 -398Q3384 -389 3401 -378Q3418 -368 3436 -355Q3538 -285 3688 -258Q3697 -257 3695 -249Q3691 -226 3668 -190Q3663 -182 3654 -185Q3538 -222 3462 -229Q3381 -238 3313 -223Q3236 -206 3191 -215Q3171 -219 3179 -226Q3239 -274 3397 -277Q3305 -357 3189 -333Q3184 -332 3182 -338Q3180 -344 3185 -349Q3237 -416 3302 -416ZM3749 -1074 3929 -1154Q3947 -1161 3945 -1146L3941 -1112Q3939 -1101 3932 -1098L3756 -1037Q3734 -1030 3737 -1048L3739 -1062Q3740 -1070 3749 -1074ZM3923 -983Q3926 -1006 3938 -1004Q3953 -1002 3952 -983Q3949 -931 3932 -894Q3912 -851 3876 -848Q3853 -847 3832 -872Q3825 -859 3815 -850Q3805 -841 3794 -835Q3769 -822 3745 -832Q3687 -856 3732 -972Q3737 -983 3744 -985Q3748 -986 3753 -984Q3764 -979 3760 -962Q3743 -903 3774 -899Q3812 -895 3834 -980Q3839 -997 3850 -994Q3863 -991 3860 -979Q3854 -944 3867 -933Q3874 -928 3884 -928Q3917 -928 3923 -983ZM4040 -211Q4057 -190 4064 -150Q4071 -111 4068 -69Q4065 -30 4038 35Q4001 125 3923 172Q3884 196 3838 199Q3791 202 3681 132Q3674 127 3675 120Q3676 113 3687 116Q3828 164 3947 64Q4005 15 4037 -52Q4042 -62 4039 -77Q4036 -94 4003 -125Q3999 -129 4002 -138L4026 -209Q4028 -215 4032 -215Q4037 -215 4040 -211ZM4119 -773Q4124 -773 4127 -765Q4130 -756 4149 -734Q4159 -723 4168 -714Q4177 -704 4186 -697Q4197 -688 4185 -669L4159 -630Q4161 -606 4169 -558Q4176 -510 4186 -436Q4197 -363 4201 -312Q4205 -261 4203 -232Q4195 -112 4112 -88Q4100 -84 4090 -83Q4079 -82 4070 -83Q4042 -86 4029 -134Q4016 -182 4025 -209Q4027 -215 4031 -215Q4036 -215 4039 -211Q4063 -191 4102 -192Q4143 -194 4167 -212Q4170 -246 4130 -490L4110 -611Q4105 -644 4098 -670Q4094 -684 4093 -694Q4091 -703 4090 -707Q4088 -718 4092 -725L4112 -768Q4115 -773 4119 -773ZM4355 -670Q4376 -719 4382 -672L4405 -427Q4443 -96 4396 -7Q4389 5 4385 -1Q4381 -6 4381 -18Q4383 -102 4369 -207Q4369 -211 4348 -397L4326 -578Q4324 -598 4330 -612ZM4339 -875Q4356 -900 4370 -917Q4383 -934 4393 -943Q4421 -968 4447 -968Q4486 -968 4493 -935Q4499 -906 4478 -873Q4421 -796 4348 -801Q4332 -803 4316 -808Q4299 -814 4283 -824Q4271 -831 4261 -821L4252 -814Q4243 -807 4240 -808Q4234 -813 4238 -822Q4280 -903 4314 -885Q4319 -882 4326 -880Q4332 -877 4339 -875ZM4377 -895Q4367 -883 4359 -871Q4402 -864 4447 -886Q4451 -906 4443 -915Q4438 -921 4426 -922Q4403 -922 4377 -895ZM4943 136Q4968 121 4961 146L4951 178Q4948 191 4929 202L4735 314Q4726 319 4721 317Q4717 314 4717 305V288Q4717 280 4735 265ZM5025 -106Q5039 -106 5045 -80Q5051 -54 5045 -28Q5039 -2 5026 -1Q4940 8 4920 -96Q4919 -99 4919 -102Q4886 -53 4869 -50Q4781 -34 4735 -66Q4718 -78 4727 -103Q4745 -161 4795 -202Q4846 -244 4902 -257L4900 -306Q4900 -314 4917 -350Q4926 -367 4931 -378Q4936 -388 4937 -390Q4948 -408 4950 -377Q4950 -371 4951 -353Q4951 -335 4952 -304Q4953 -273 4955 -244Q4956 -216 4959 -188Q4965 -133 4991 -115Q5003 -106 5025 -106ZM4904 -209Q4894 -207 4880 -202Q4866 -196 4848 -187Q4812 -169 4802 -150Q4818 -138 4872 -140Q4899 -142 4910 -154Q4909 -159 4908 -173Q4906 -187 4904 -209ZM5006 -859 5186 -939Q5204 -946 5202 -931L5198 -897Q5196 -886 5189 -883L5013 -822Q4991 -815 4994 -833L4996 -847Q4997 -855 5006 -859ZM5180 -768Q5183 -791 5195 -789Q5210 -787 5209 -768Q5206 -716 5189 -679Q5169 -636 5133 -633Q5110 -632 5089 -657Q5082 -644 5072 -635Q5062 -626 5051 -620Q5026 -607 5002 -617Q4944 -641 4989 -757Q4994 -768 5001 -770Q5005 -771 5010 -769Q5021 -764 5017 -747Q5000 -688 5031 -684Q5069 -680 5091 -765Q5096 -782 5107 -779Q5120 -776 5117 -764Q5111 -729 5124 -718Q5131 -713 5141 -713Q5174 -713 5180 -768ZM5260 -115Q5278 -112 5284 -84Q5290 -56 5284 -29Q5278 -1 5269 -1Q5228 0 5198 -26Q5171 -50 5143 -103Q5128 -68 5115 -46Q5102 -25 5090 -18Q5064 -3 5027 -2Q5004 0 4992 -28Q4980 -55 4987 -80Q4995 -106 5026 -106Q5098 -106 5120 -156Q5120 -156 5119 -167Q5117 -178 5113 -200L5091 -313Q5084 -348 5080 -372Q5076 -395 5074 -408Q5071 -434 5078 -444L5107 -490Q5117 -504 5123 -478Q5125 -472 5128 -454Q5131 -435 5135 -405Q5167 -201 5191 -161Q5215 -121 5260 -115ZM5275 -477 5326 -242Q5331 -216 5335 -198Q5338 -180 5339 -169Q5340 -159 5340 -147Q5340 -135 5338 -121Q5326 -1 5268 -1Q5237 -1 5218 -43Q5198 -85 5214 -103Q5231 -122 5253 -116Q5277 -110 5294 -118Q5293 -130 5287 -162Q5280 -194 5268 -245Q5244 -345 5232 -415Q5228 -442 5259 -487Q5269 -503 5275 -477ZM5490 -670Q5511 -719 5517 -672L5540 -427Q5578 -96 5531 -7Q5524 5 5520 -1Q5516 -6 5516 -18Q5518 -102 5504 -207Q5504 -211 5483 -397L5461 -578Q5459 -598 5465 -612ZM5474 -875Q5491 -900 5505 -917Q5518 -934 5528 -943Q5556 -968 5582 -968Q5621 -968 5628 -935Q5634 -906 5613 -873Q5556 -796 5483 -801Q5467 -803 5451 -808Q5434 -814 5418 -824Q5406 -831 5396 -821L5387 -814Q5378 -807 5375 -808Q5369 -813 5373 -822Q5415 -903 5449 -885Q5454 -882 5461 -880Q5467 -877 5474 -875ZM5512 -895Q5502 -883 5494 -871Q5537 -864 5582 -886Q5586 -906 5578 -915Q5573 -921 5561 -922Q5538 -922 5512 -895ZM6229 317Q6254 302 6247 327L6237 359Q6234 372 6215 383L6021 495Q6012 500 6007 498Q6003 495 6003 486V469Q6003 461 6021 446ZM6238 -188Q6273 -188 6319 -125Q6343 -93 6361 -90Q6417 -80 6382 -12Q6376 0 6361 0Q6311 0 6272 -64Q6240 -118 6173 -107Q6140 -102 6110 -89Q6079 -76 6053 -55Q6028 -36 6013 -51Q5997 -67 6004 -76Q6011 -86 6049 -110Q6171 -188 6238 -188ZM5974 -6Q5997 -70 6008 -78Q6021 -87 6085 -64Q6152 -40 6210 4Q6228 17 6220 40Q6213 63 6208 76Q6203 89 6202 91Q6194 109 6183 108Q6076 94 5993 117Q5943 130 5920 155Q5919 158 5921 174Q5923 191 5928 221L5950 363Q5957 404 5962 434Q5966 465 5967 484Q5973 567 5956 621Q5951 633 5942 632Q5929 631 5932 605Q5938 541 5892 306Q5877 219 5895 160Q5904 131 5915 108Q5926 86 5939 71Q5953 56 5971 44Q5988 32 6008 22Q6007 21 6004 20Q6001 19 5996 18Q5992 16 5988 14Q5983 13 5978 11Q5969 7 5974 -6ZM6306 -984Q6346 -1057 6409 -1009Q6450 -977 6453 -934Q6456 -880 6420 -854Q6393 -836 6355 -839Q6275 -845 6290 -939Q6292 -952 6297 -963Q6301 -974 6306 -984ZM6412 -909Q6441 -917 6411 -947Q6389 -969 6358 -969Q6321 -970 6319 -937Q6319 -915 6335 -909Q6370 -897 6412 -909ZM6657 -178Q6672 -155 6663 -116Q6659 -98 6656 -106Q6652 -117 6649 -108Q6614 -29 6589 -7Q6578 4 6564 6Q6507 12 6457 -47Q6416 -2 6364 0Q6349 0 6343 -57Q6340 -91 6364 -90Q6390 -88 6411 -90Q6431 -93 6445 -99Q6485 -118 6503 -169Q6508 -185 6517 -179Q6527 -173 6521 -160Q6506 -123 6519 -112Q6569 -73 6605 -86Q6607 -87 6611 -93Q6614 -97 6644 -176Q6645 -179 6650 -181Q6654 -182 6657 -178ZM6876 317Q6901 302 6894 327L6884 359Q6881 372 6862 383L6668 495Q6659 500 6654 498Q6650 495 6650 486V469Q6650 461 6668 446ZM6743 -430Q6832 -227 6811 -69Q6810 -58 6807 -46Q6803 -33 6798 -21Q6788 3 6770 3Q6719 3 6655 -85Q6646 -95 6643 -119Q6642 -130 6642 -140Q6641 -151 6642 -161Q6644 -181 6652 -181Q6656 -181 6661 -171Q6692 -101 6777 -74Q6783 -73 6783 -84Q6783 -180 6713 -319Q6710 -326 6714 -359Q6716 -376 6721 -394Q6725 -413 6730 -431Q6731 -436 6736 -436Q6740 -436 6743 -430ZM6784 131Q6786 128 6792 129Q6832 143 6863 171Q6867 175 6864 179L6817 255Q6814 260 6807 254Q6803 251 6786 240Q6769 229 6737 210Q6732 207 6735 204Z"/></svg>
+    <h1 aria-label="Adlene et Ania"><span data-r>Adlene</span><span class="et" data-r>&amp;</span><span data-r>Ania</span></h1>
+    <div class="filet" data-r><i class="fleur"></i></div>
+    <p class="convie" data-r>vous invitent à célébrer<br>leur union</p>
+    <p class="quand" data-r>le mardi <b>12 janvier 2027</b> à 16 heures</p>
+  </div>
+</section>
+
+<!-- ============ INVITATION DES PARENTS ============ -->
+<style>
+.message{text-align:center;padding:clamp(84px,13vw,132px) 26px}
+.message .toile{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.message .toile b{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);font:italic 400 min(64vw,520px)/1 "Playfair Display",Georgia,serif;color:#fff;opacity:.055;white-space:nowrap}
+.message p{position:relative;max-width:24em;margin:30px auto;font-style:italic;font-size:clamp(21px,3.4vw,27px);line-height:1.62;text-wrap:balance}
+.message .filet{position:relative}
+.petale{position:absolute;top:-60px;left:var(--x);width:var(--t);height:var(--t);background:url(img/petales.webp) var(--px) var(--py)/400% 200%;animation:tombe var(--d) linear var(--r) infinite}
+@keyframes tombe{0%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(26px,calc(var(--h)*.25),0) rotate(95deg)}50%{transform:translate3d(-14px,calc(var(--h)*.5),0) rotate(170deg)}75%{transform:translate3d(22px,calc(var(--h)*.75),0) rotate(275deg)}100%{transform:translate3d(0,var(--h),0) rotate(360deg)}}
+.pluie{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none}
+</style>
+<section class="message olive feston">
+  <div class="toile"><b aria-hidden="true">A&amp;A</b><div id="chute"></div></div>
+  <div class="filet"><i class="fleur"></i></div>
+  <p>Monsieur et Madame MERAGA seraient honorés de votre présence à l’occasion du mariage de leur fils Adlene avec Ania SEMANI.</p>
+  <p>Ils vous invitent à partager avec eux ce merveilleux moment de bonheur.</p>
+  <div class="filet"><i class="fleur"></i></div>
+</section>
+
+<!-- ============ LIEU ============ -->
+<style>
+.lieu>div{max-width:1120px;margin:auto;padding:clamp(72px,10vw,120px) 24px;display:grid;gap:40px;justify-items:center;text-align:center}
+.alliances{width:78px;margin:0 auto 20px;display:block;fill:none;stroke:var(--or);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lieu .salle{font-size:clamp(27px,4vw,34px);line-height:1.2;margin-top:22px}
+.lieu .heure{font-style:italic;font-size:19px;margin-top:10px}
+.lieu .adresse{margin-top:14px}
+.route{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:54px;padding:0 30px;margin-top:28px;background:var(--olive);color:var(--petale);text-decoration:none;font-size:18px;border-radius:99px;transition:background .2s}
+.route:hover{background:var(--nuit)}
+.route svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.plan{position:relative;margin:0;width:min(100%,520px)}
+.plan a{display:block;position:relative;color:inherit;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px #3a3f2640,0 14px 34px -14px #3a3f2680}
+.plan a>img{width:100%;height:auto}
+.plan span{position:absolute;transform:translate(-50%,-50%);font-size:clamp(13px,2.9vw,15px);line-height:1.15;white-space:nowrap}
+.plan .num{background:var(--petale);border:1px solid #c9b88c;border-radius:3px;padding:2px 6px 3px;font-size:13px}
+.plan .mer{font-style:italic;color:#33483f}
+.plan .ici{position:absolute;left:51.4%;top:53.9%;width:clamp(66px,19%,92px);height:auto;transform:translate(-50%,-96%)}
+.plan .nom{left:62%;top:47.6%;transform:translate(0,-50%);background:var(--petale);padding:6px 12px 8px;border-radius:3px;font-size:clamp(15px,3.4vw,18px);box-shadow:0 2px 6px #3a3f2644}
+.plan small{display:block;font-size:13px;margin-top:10px;opacity:.75}
+.plan small a{display:inline;border-radius:0;box-shadow:none;overflow:visible}
+@media (min-width:860px){.lieu>div{grid-template-columns:1fr minmax(0,500px);align-items:center;gap:72px}}
+</style>
+<section class="lieu creme feston"><div>
+  <div>
+    <svg class="alliances" viewBox="0 0 78 50" aria-hidden="true"><circle cx="28" cy="29" r="18.5"/><circle cx="28" cy="29" r="15"/><path d="M45.2 14.6A18.5 18.5 0 1 1 41 42.6M43 18.6A15 15 0 1 1 42.6 39"/><path d="M46 9.5 50 4h8l4 5.5-8 7.500zM46 9.500h16M50 4l4 13 4-13"/></svg>
+    <h2>La réception</h2>
+    <p class="salle">Palace Events</p>
+    <p class="heure">mardi 12 janvier 2027, à 16 heures</p>
+    <p class="adresse">Route de Hamiz<br>Bordj El Kiffan, Alger</p>
+    <a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Palace%20Events%2C%20Rte%20De%20Hamiz%2C%20Bordj%20El%20Kiffan&amp;destination_place_id=ChIJtV6B_9xPjhIRmKbZSOPcYVo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.5 10.200l8 3.3 3.3 8z"/></svg>Ouvrir l’itinéraire</a>
+  </div>
+  <figure class="plan">
+    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Palace%20Events%2C%20Rte%20De%20Hamiz%2C%20Bordj%20El%20Kiffan&amp;destination_place_id=ChIJtV6B_9xPjhIRmKbZSOPcYVo" target="_blank" rel="noopener" aria-label="Plan d’accès : Palace Events, sur la Route de Hamiz entre la RN 5 et la RN 24. Ouvrir l’itinéraire dans Google Maps">
+      <img src="img/plan.webp" width="1000" height="1200" alt="" loading="lazy">
+      <span class="mer" style="left:12%;top:6.5%">Mer<br>Méditerranée</span>
+      <span class="num" style="left:34%;top:29%">RN 24</span>
+      <span style="left:16%;top:40.5%">← Bordj El Kiffan</span>
+      <span style="left:28%;top:73%">Route de Hamiz</span>
+      <span class="num" style="left:30%;top:91.8%">RN 5</span>
+      <span style="left:9.5%;top:89%">← Alger</span>
+      <span style="left:58%;top:94%">El Hamiz</span>
+      <img class="ici" src="img/sceau.webp" alt="" width="640" height="640" loading="lazy">
+      <span class="nom">Palace Events</span>
+    </a>
+    <small>Plan : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>
+  </figure>
+</div></section>
+
+<!-- ============ COMPTE À REBOURS ============ -->
+<style>
+.rebours{text-align:center;padding:clamp(64px,9vw,104px) 14px clamp(72px,9vw,108px)}
+.niches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1.6vw,22px);max-width:660px;margin:clamp(30px,5vw,46px) auto 0}
+.niches div{container-type:inline-size;aspect-ratio:420/560;background:url(img/niche.webp) 50%/100% 100%;color:var(--encre);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4.4% 0 0}
+.niches b{font-weight:400;font-size:min(12vw,84px);font-size:40cqw;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.niches span{font-style:italic;font-size:max(13px,14cqw);line-height:1.2;margin-top:2cqw}
+.rebours .fin{font-style:italic;font-size:clamp(24px,4vw,32px);margin-top:28px}
+</style>
+<section class="rebours olive feston">
+  <h2>Compte à rebours</h2>
+  <div class="niches" id="niches" role="timer" aria-label="Temps restant avant la réception">
+    <div><b id="j">–</b><span id="lj">jours</span></div>
+    <div><b id="h">–</b><span id="lh">heures</span></div>
+    <div><b id="m">–</b><span id="lm">minutes</span></div>
+  </div>
+  <p class="fin" id="fin" hidden></p>
+</section>
+
+<!-- ============ FAMILLES ============ -->
+<style>
+footer{text-align:center;padding:clamp(44px,7vw,72px) 0 max(104px,env(safe-area-inset-bottom))}
+footer div{overflow:hidden}
+footer img{width:min(150vw,960px);max-width:none;height:auto;margin:0 50% 0;transform:translateX(-50%)}
+footer p{font-style:italic;font-size:clamp(26px,4.6vw,36px);line-height:1.25;padding:14px 24px 0}
+</style>
+<footer class="creme feston">
+  <div><img src="img/guirlande.webp" width="1600" height="470" alt="" loading="lazy"></div>
+  <p>Familles Meraga &amp; Semani</p>
+</footer>
+</main>
+
+<!-- ============ MUSIQUE ============ -->
+<style>
+.son{position:fixed;z-index:7;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));height:46px;min-width:66px;padding:0 15px;border:1px solid #dfbd8080;border-radius:99px;background:var(--nuit);color:var(--or-clair);display:flex;align-items:center;gap:9px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+body.lue .son{opacity:1;visibility:visible}
+.son svg{width:20px;fill:currentColor;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.son i{display:flex;align-items:flex-end;gap:3px;height:15px}
+.son i b{width:3px;height:100%;background:currentColor;transform-origin:50% 100%;transform:scaleY(.2)}
+.son[aria-pressed=true] i b{animation:onde .9s ease-in-out infinite alternate}
+.son i b:nth-child(2){animation-delay:-.35s!important}.son i b:nth-child(3){animation-delay:-.6s!important}
+@keyframes onde{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.son .muet{stroke-width:1.9}.son[aria-pressed=true] .muet,.son:not([aria-pressed=true]) .voix{display:none}
+</style>
+<button class="son" id="son" aria-pressed="false" aria-label="Musique">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.5-4H4z"/><path class="voix" fill="none" d="M15.5 9.200a4 4 0 0 1 0 5.600M18 6.800a7.5 7.5 0 0 1 0 10.4"/><path class="muet" fill="none" d="m16 9.5 5 5m0-5-5 5"/></svg>
+  <i aria-hidden="true"><b></b><b></b><b></b></i>
+</button>
+<audio id="musique" src="audio/musique.mp3" preload="auto" loop></audio>
+
+<script>
+{
+const $=i=>document.getElementById(i), calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---- L'enveloppe, dessinée à la taille exacte de l'écran ---- */
+const papier=new Image(); papier.src='img/papier-olive.webp';
+function toile(c,dessin){
+  const r=Math.min(devicePixelRatio||1,2), w=innerWidth, h=innerHeight, x=c.getContext('2d');
+  c.width=w*r; c.height=h*r; x.scale(r,r); dessin(x,w,h);
+}
+function feuille(x,w,h,points,rayon,ombre,lumiere){
+  /* une pièce de papier : ombre portée, grain, dégradé de lumière, arête claire */
+  const p=new Path2D(); points.forEach((q,i)=>{const n=points[(i+1)%points.length]; i?p.arcTo(q[0],q[1],n[0],n[1],q[2]||0):p.moveTo(q[0],q[1])}); p.closePath();
+  x.save(); x.shadowColor=ombre[0]; x.shadowBlur=ombre[1]*(x.canvas.width/w); x.shadowOffsetY=ombre[2]*(x.canvas.width/w); x.shadowOffsetX=ombre[2]*.45*(x.canvas.width/w); x.fillStyle='#555b39'; x.fill(p); x.restore();
+  x.save(); x.clip(p);
+  if(papier.complete&&papier.naturalWidth){const m=x.createPattern(papier,'repeat'); m.setTransform(new DOMMatrix().scale(.5)); x.fillStyle=m; x.fillRect(0,0,w,h)}
+  const g=x.createLinearGradient(...lumiere.axe); lumiere.tons.forEach(([t,c])=>g.addColorStop(t,c)); x.fillStyle=g; x.fillRect(0,0,w,h);
+  x.restore();
+  x.lineWidth=1.2; x.strokeStyle='#ffffff26'; x.stroke(p);
+}
+function enveloppe(){
+  const w=innerWidth,h=innerHeight, pointe=h*.54, pente=Math.min(.84*w/2,pointe), cote=pointe-pente, s=Math.round(Math.min(w*.5,h*.34,250));
+  const R=$('rabat'); R.style.setProperty('--pointe',pointe-s*.06+'px'); R.style.setProperty('--sceau',s+'px');
+  toile($('poche').firstElementChild,(x,w,h)=>{
+    const bas=pointe-h*.055+pente*1.12;
+    feuille(x,w,h,[[-20,cote-h*.03],[w/2,pointe-h*.035,30],[w+20,cote-h*.03],[w+20,h+20],[-20,h+20]],0,['#0000',0,0],{axe:[0,0,w,h*.9],tons:[[0,'#00000038'],[.5,'#00000012'],[1,'#00000040']]});
+    feuille(x,w,h,[[-20,h+30],[-20,bas],[w/2,pointe-h*.055,34],[w+20,bas],[w+20,h+30]],0,['#1a1d0e8c',22,-3],{axe:[0,pointe,0,h],tons:[[0,'#ffffff12'],[1,'#00000026']]});
+  });
+  toile($('rabat').querySelector('canvas'),(x,w,h)=>{
+    feuille(x,w,h,[[-20,-40],[w+20,-40],[w+20,cote-8],[w/2,pointe,26],[-20,cote-8]],0,['#14170aa6',30,10],{axe:[w*.15,0,w*.75,pointe],tons:[[0,'#ffffff24'],[.55,'#ffffff08'],[1,'#00000024']]});
+  });
+}
+enveloppe(); papier.onload=enveloppe; addEventListener('resize',()=>document.body.classList.contains('fermee')&&enveloppe());
+
+/* ---- Pétales de jasmin ---- */
+function petale(hote,hauteur,fois){
+  /* dans la page, les pétales restent sur les bords pour ne pas gêner la lecture */
+  const e=document.createElement('i'), n=Math.floor(Math.random()*8), d=9+Math.random()*8, large=innerWidth>=700, v=fois?Math.random()*100:large?Math.random()*27:Math.random()*7-5, x=fois||hote.childElementCount%2?v:97-v;
+  e.className='petale'; e.style.cssText=`--x:${x}%;--t:${18+Math.random()*16}px;--px:${(n%4)*100/3}%;--py:${n>3?100:0}%;--h:${hauteur+120}px;--d:${d}s;--r:${fois?Math.random()*2.5:-Math.random()*d}s`;
+  if(fois) e.style.animationIterationCount=1;
+  hote.append(e);
+}
+if(!calme){ const c=$('chute'); for(let i=0;i<10;i++) petale(c,c.closest('section').offsetHeight) }
+
+/* ---- Musique ---- */
+const son=$('son'), air=$('musique'); air.volume=.75;
+const note=()=>son.setAttribute('aria-pressed',!air.paused); air.onplay=air.onpause=note;
+const jouer=()=>air.play().catch(note);
+son.onclick=()=>air.paused?jouer():air.pause();
+let reprise=false; document.addEventListener('visibilitychange',()=>{ if(document.hidden){reprise=!air.paused; air.pause()} else if(reprise) jouer() });
+
+/* ---- Ouverture ---- */
+const carte=$('accueil'), lignes=[...document.querySelectorAll('[data-r]')], suite=$('invitation'); suite.inert=true;
+history.scrollRestoration='manual'; scrollTo(0,0);
+if(!calme){ carte.style.transform='translateY(11svh) scale(.86)'; lignes.forEach(l=>l.style.opacity=0) }
+const pas=(el,im,o)=>el.animate(im,{fill:'both',...o}).finished;
+async function ouvrir(){
+  const B=$('ouvrir'); B.onclick=null; jouer(); pas(B,{opacity:[1,0]},{duration:350}).then(()=>B.remove());
+  const R=$('rabat').firstElementChild, P=$('poche'), F=$('fond');
+  if(calme) await pas(P,{opacity:[1,0]},{duration:300});
+  else{
+    const S=R.querySelector('.sceau'); S.style.animation='none';
+    await pas(S,{transform:['scale(1)','scale(.95)','scale(1.03)']},{duration:340,easing:'ease-out'});
+    /* connexion lente : on laisse à l'arche le temps d'arriver, 2,5 s au plus */
+    await Promise.race([carte.querySelector('img').decode().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
+    carte.style.boxShadow='0 -6px 40px #0007';
+    const leve=pas(R,{transform:['rotateX(0)','rotateX(104deg)']},{duration:1150,easing:'cubic-bezier(.5,0,.35,1)'});
+    await new Promise(r=>setTimeout(r,760));
+    pas(carte,[{transform:'translateY(11svh) scale(.86)',easing:'cubic-bezier(.35,0,.25,1)'},{transform:'translateY(-5svh) scale(.9)',offset:.5,easing:'cubic-bezier(.45,0,.2,1)'},{transform:'none'}],{duration:2300});
+    await leve;
+    await pas(P,[{transform:'none'},{transform:'none',offset:.22},{transform:'translateY(64svh)'}],{duration:1500,easing:'cubic-bezier(.5,0,.3,1)'});
+    for(let i=0,p=Object.assign(document.createElement('div'),{className:'pluie'});i<16;i++){ petale(p,innerHeight,1); i||(document.body.append(p),setTimeout(()=>p.remove(),20000)) }
+    await new Promise(r=>setTimeout(r,360));
+  }
+  [$('rabat'),P,F].forEach(e=>e.remove()); carte.getAnimations().forEach(a=>a.cancel()); carte.style.cssText='';
+  document.body.classList.remove('fermee'); document.body.classList.add('lue'); suite.inert=false; carte.tabIndex=-1; carte.style.outline='none'; carte.focus({preventScroll:true});
+  if(!calme) lignes.forEach((l,i)=>{ const a=l.animate({opacity:[0,1],transform:['translateY(10px)','none']},{duration:1100,delay:120+i*330,easing:'cubic-bezier(.2,.6,.2,1)',fill:'backwards'}); l.style.opacity='' });
+}
+$('ouvrir').onclick=ouvrir;
+
+/* ---- Compte à rebours : mardi 12 janvier 2027, 16 h à Alger (UTC+1) ---- */
+const jour=Date.UTC(2027,0,12,15,0,0);
+function tic(){
+  const r=Math.floor((jour-Date.now())/1000);
+  if(r<=0){ $('niches').hidden=true; $('niches').style.display='none'; $('fin').hidden=false; $('fin').textContent=r>-43200?'C’est le grand jour\u202f!':'Merci d’avoir partagé ce moment de bonheur.'; return }
+  const v={j:Math.floor(r/86400),h:Math.floor(r/3600)%24,m:Math.floor(r/60)%60}, n={j:'jour',h:'heure',m:'minute'};
+  for(const k in v){ $(k).textContent=k==='j'?v[k]:String(v[k]).padStart(2,'0'); $('l'+k).textContent=n[k]+(v[k]>1?'s':'') }
+  setTimeout(tic,1000-Date.now()%1000);
+}
+tic();
+}
+</script>
+</body>
+</html>
